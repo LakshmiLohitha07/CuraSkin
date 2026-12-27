@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CuraSkin | Admin Dashboard</title>
+    <link rel="stylesheet" href="../css/admin-dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="brand">
+                <h2>CuraSkin</h2>
+                <p>Administration Panel</p>
+            </div>
+            <nav>
+                <button class="nav-link active" data-section="overview">Dashboard</button>
+                <button class="nav-link" data-section="users">Manage Users</button>
+                <button class="nav-link" data-section="dermatologists">Dermatologist Applications</button>
+                <button class="nav-link" data-section="admins">Manage Admins</button>
+            </nav>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h2>Admin Dashboard</h2>
+                    <p>Manage users and dermatologist applications.</p>
+                </div>
+            </header>
+
+            <section id="overview" class="dashboard-section active">
+                <div class="welcome-card">
+                    <h1>Welcome, <span id="adminName">Admin</span>!</h1>
+                    <span id="adminRole" class="role-badge"></span>
+                    <p>Monitor and manage the CuraSkin platform.</p>
+                </div>
+
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <h3>Total Users</h3>
+                        <p id="totalUsers">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Dermatologists</h3>
+                        <p id="totalDermatologists">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Pending Applications</h3>
+                        <p id="pendingApplications">0</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h2>Admin Overview</h2>
+                    <p>Use the sidebar to manage registered users, review dermatologist applications and manage admin accounts.</p>
+                </div>
+            </section>
+
+            <section id="users" class="dashboard-section">
+                <div class="section-heading">
+                    <h1>Manage Users</h1>
+                    <p>View registered patients and dermatologists.</p>
+                </div>
+                <div class="content-card">
+                    <div id="userList">Loading users...</div>
+                </div>
+            </section>
+
+            <section id="dermatologists" class="dashboard-section">
+                <div class="section-heading">
+                    <h1>Dermatologist Applications</h1>
+                    <p>Review applications and verify medical certificates.</p>
+                </div>
+                <div class="content-card">
+                    <div id="dermatologistList">Loading applications...</div>
+                </div>
+            </section>
+
+            <section id="admins" class="dashboard-section">
+                <div class="section-heading">
+                    <h1>Manage Admins</h1>
+                    <p>View and create administrator accounts.</p>
+                </div>
+
+                <div class="content-card">
+                    <h2>Create New Admin</h2>
+                    <form id="adminForm" class="admin-form">
+                        <input type="text" id="newAdminName" placeholder="Admin Name" required>
+                        <input type="email" id="newAdminEmail" placeholder="Admin Email" required>
+                        <input type="password" id="newAdminPassword" placeholder="Admin Password" required>
+                        <button type="submit">Create Admin</button>
+                    </form>
+                </div>
+
+                <div class="content-card">
+                    <h2>Administrator Accounts</h2>
+                    <div id="adminList">Loading admins...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/admin-dashboard.js"></script>
+</body>
+</html>

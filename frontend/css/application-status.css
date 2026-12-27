@@ -1,0 +1,78 @@
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+body {
+    background:#f4f8fc;
+    color:#34495e;
+}
+.status-container {
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+.status-card {
+    background:white;
+    width:100%;
+    max-width:520px;
+    padding:45px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 5px 25px rgba(0,0,0,0.06);
+}
+.status-card h1 {
+    color:#2585c5;
+    font-size:30px;
+}
+.tagline {
+    color:#7b8995;
+    font-size:13px;
+    margin:5px 0 30px;
+}
+.status-icon {
+    font-size:45px;
+    margin-bottom:20px;
+}
+.status-card h2 {
+    color:#183b56;
+    margin-bottom:18px;
+}
+.description {
+    color:#7b8995;
+    font-size:14px;
+    line-height:1.7;
+    margin-bottom:12px;
+}
+.status-badge {
+    display:inline-block;
+    background:#fff4d6;
+    color:#a87916;
+    padding:10px 20px;
+    border-radius:20px;
+    font-size:14px;
+    font-weight:600;
+    margin:15px 0;
+}
+.note {
+    color:#7b8995;
+    font-size:13px;
+    line-height:1.6;
+    margin:15px 0 25px;
+}
+button {
+    width:100%;
+    padding:13px;
+    background:#2585c5;
+    color:white;
+    border:none;
+    border-radius:8px;
+    font-size:15px;
+    cursor:pointer;
+}
+button:hover {
+    background:#176da8;
+}

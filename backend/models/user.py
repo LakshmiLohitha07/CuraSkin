@@ -1,0 +1,15 @@
+from sqlalchemy import Column,Integer,String,Boolean
+from backend.database import Base
+class User(Base):
+    __tablename__="users"
+    id=Column(Integer,primary_key=True,index=True)
+    name=Column(String(30),nullable=False)
+    email=Column(String(40),unique=True,index=True,nullable=False)
+    password=Column(String(255),nullable=False)
+    role=Column(String(20),nullable=False,default="patient")
+    is_super_admin=Column(Boolean,default=False,nullable=False)
+    verification_status=Column(String(30),default="not_required",nullable=False)
+    medical_registration_number=Column(String(50),nullable=True)
+    medical_qualification=Column(String(40),nullable=True)
+    clinic_name=Column(String(60),nullable=True)
+    certificate_path=Column(String(255),nullable=True)

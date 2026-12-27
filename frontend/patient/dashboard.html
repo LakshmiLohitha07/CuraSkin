@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CuraSkin | Patient Dashboard</title>
+    <link rel="stylesheet" href="../css/patient-dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="brand">
+                <h2>CuraSkin</h2>
+                <p>Your skin, our care.</p>
+            </div>
+            <nav>
+                <button class="nav-link active" data-section="overview">Dashboard</button>
+                <button class="nav-link" data-section="prediction">Skin Prediction</button>
+                <button class="nav-link" data-section="history">Prediction History</button>
+                <button class="nav-link" data-section="dermatologists">Find Dermatologists</button>
+                <button class="nav-link" data-section="appointments">My Appointments</button>
+            </nav>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h2>Patient Dashboard</h2>
+                    <p>Manage your skin health journey.</p>
+                </div>
+            </header>
+            <section id="overview" class="dashboard-section active">
+                <div class="welcome-card">
+                    <h1>Welcome back, <span id="welcomeName">Patient</span>!</h1>
+                    <p>Take a step towards understanding your skin health.</p>
+                </div>
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <h3>Total Predictions</h3>
+                        <p id="totalPredictions">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Appointments</h3>
+                        <p id="totalAppointments">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Available Doctors</h3>
+                        <p id="totalDoctors">0</p>
+                    </div>
+                </div>
+                <div class="content-card">
+                    <h2>Quick Actions</h2>
+                    <div class="quick-actions">
+                        <button data-section="prediction">Upload Skin Image</button>
+                        <button data-section="dermatologists">Find a Dermatologist</button>
+                        <button data-section="appointments">View Appointments</button>
+                    </div>
+                </div>
+                <div class="content-card">
+                    <h2>Recent Predictions</h2>
+                    <div id="recentPredictions">
+                        <p>No predictions yet.</p>
+                    </div>
+                </div>
+            </section>
+            <section id="prediction" class="dashboard-section">
+                <div class="section-heading">
+                    <h1>Skin Disease Prediction</h1>
+                    <p>Upload a skin image to get an experimental AI prediction.</p>
+                </div>
+                <div class="content-card">
+                    <form id="predictionForm">
+                        <label for="skinImage">Choose Skin Image</label>
+                        <input type="file" id="skinImage" accept=".jpg,.jpeg,.png" required>
+                        <button type="submit" id="predictBtn">Upload and Predict</button>
+                    </form>
+                    <div id="predictionResult"></div>
+                    <p class="disclaimer">
+                        Disclaimer: CuraSkin provides experimental AI-generated predictions for educational purposes only. These results are not a medical diagnosis. Please consult a qualified dermatologist for medical advice.
+                    </p>
+                </div>
+            </section>
+            <section id="history" class="dashboard-section">
+                <div class="section-heading">
+                    <h1>Prediction History</h1>
+                    <p>View your previous skin image predictions.</p>
+                </div>
+                <div class="content-card" id="historyList">
+                    <p>Loading prediction history...</p>
+                </div>
+            </section>
+            <section id="dermatologists" class="dashboard-section">
+                <div class="section-heading">
+                    <h1>Find Dermatologists</h1>
+                    <p>Explore verified dermatologists available on CuraSkin.</p>
+                </div>
+                <div class="doctor-container" id="doctorList">
+                    <p>Loading dermatologists...</p>
+                </div>
+            </section>
+            <section id="appointments" class="dashboard-section">
+                <div class="section-heading">
+                    <h1>My Appointments</h1>
+                    <p>Manage your dermatologist appointments.</p>
+                </div>
+                <div class="content-card" id="appointmentList">
+                    <p>Loading appointments...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../js/patient-dashboard.js"></script>
+</body>
+</html>
