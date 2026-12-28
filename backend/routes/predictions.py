@@ -4,7 +4,7 @@ from pathlib import Path
 from uuid import uuid4 
 from backend.database import SessionLocal
 from backend.models.user import User
-from backend.models.prediction import Prediction
+from backend.models.prediction import Prediction,PredictionResult
 from backend.auth import get_current_user
 from backend.services.prediction_service import predict_skin_condition
 router=APIRouter()
@@ -31,9 +31,13 @@ def upload_image(image:UploadFile=File(...),current_user:dict=Depends(get_curren
         result=predict_skin_condition(filepath)
         new_prediction=Prediction(patient_id=user.id,image_path=str(filepath),predicted_disease=result["predicted_disease"],confidence=result["confidence"])
         db.add(new_prediction)
+        db.flush()
+        for item in result["top_predictions"]:
+            prediction_result=PredictionResult(prediction_id=new_prediction.id,disease=item["disease"],confidence=item["confidence"],rank=result["top_predictions"].index(item)+1)
+            db.add(prediction_result)
         db.commit()
         db.refresh(new_prediction)
-        return{"message":"Image uploaded successfully","prediction_id":new_prediction.id,"predicted_disease":result["predicted_disease"],"confidence":result["confidence"],"disclaaimer":"Experimental model output,not a medical diagonsis"}
+        return{"message":"Image uploaded successfully","prediction_id":new_prediction.id,"predicted_disease":result["predicted_disease"],"confidence":result["confidence"],"top_predictions":result["top_predictions"],"disclaaimer":"Experimental model output,not a medical diagonsis"}
     finally:
         db.close()
 @router.get("/history")
@@ -41,7 +45,16 @@ def prediction_hiistory(current_user:dict=Depends(get_current_user)):
     db=SessionLocal()
     try:
         predictions=db.query(Prediction).filter(Prediction.patient_id==current_user["user_id"]).all()
-        return predictions
+        print("Logged-in patient ID:",current_user["user_id"])
+        print("Predictions found:",len(predictions))
+        print("Prediction IDs:",[p.id for p in predictions])
+        history=[]
+        for prediction in predictions:
+            results=db.query(PredictionResult).filter(PredictionResult.prediction_id==prediction.id).order_by(PredictionResult.rank).all()
+            history.append({"id":prediction.id,"predicted_disease":prediction.predicted_disease,"confidence":prediction.confidence,
+                            "top_predictions":[{"disease":item.disease,"confidence":item.confidence,"rank":item.rank}
+                            for item in results]})
+        return history
     finally:
         db.close()
 @router.get("/image/{prediction_id}")

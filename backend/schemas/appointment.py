@@ -8,6 +8,7 @@ class AppointmentResponse(BaseModel):
     id:int
     patient_id:int
     dermatologist_id:int
+    dermatologist_name:str
     appointment_date:datetime
     status:str
     created_at:datetime

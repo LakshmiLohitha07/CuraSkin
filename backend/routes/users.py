@@ -1,12 +1,19 @@
-from fastapi import APIRouter,HTTPException,Depends
+import os
+from fastapi import APIRouter,HTTPException,Depends,UploadFile,File,Body
+from fastapi.responses import FileResponse
+from pathlib import Path
+from uuid import uuid4
 from backend.auth import get_current_user,require_role
-from backend.schemas.user import UserCreate,UserResponse,UserLogin,TokenResponse
-from backend.services.auth_service import create_access_token
+from backend.schemas.user import UserCreate,UserResponse,UserLogin,TokenResponse,UserProfileUpdate
 from backend.models.user import User
 from backend.database import SessionLocal
+from backend.services.auth_service import(create_access_token,create_password_reset_token,verify_password_reset_token)
+from backend.services.email_service import send_password_reset_email
 from pwdlib import PasswordHash
 password_hash=PasswordHash.recommended()
 router=APIRouter()
+PROFILE_IMAGE_DIR=Path(__file__).resolve().parents[2]/"uploads"/"profile_images"
+PROFILE_IMAGE_DIR.mkdir(parents=True,exist_ok=True)
 @router.post("/register",response_model=UserResponse)
 def register(user:UserCreate):
     db=SessionLocal()
@@ -54,9 +61,121 @@ def login(user:UserLogin):
         }
     finally:
         db.close()
-@router.get("/me")#decorator
+@router.put("/profile",response_model=UserResponse)
+def update_profile(profile:UserProfileUpdate,current_user:dict=Depends(get_current_user)):
+    db=SessionLocal()
+    try:
+        user=db.query(User).filter(User.id==current_user["user_id"]).first()
+        if current_user["role"] not in ["patient","dermatologist","admin"]:
+            raise HTTPException(status_code=403,detail="Access denied")
+        if not user:
+            raise HTTPException(status_code=404,detail="User not found")
+        existing_user=db.query(User).filter(User.email==profile.email,User.id!=user.id).first()
+        if existing_user:
+            raise HTTPException(status_code=400,detail="Email already registered")
+        user.name=profile.name
+        user.email=profile.email
+        user.phone_number=profile.phone_number
+        user.date_of_birth=profile.date_of_birth
+        db.commit()
+        db.refresh(user)
+        return user
+    finally:
+        db.close()
+@router.get("/me",response_model=UserResponse)#decorator
 def get_me(current_user:dict=Depends(get_current_user)):
-    return current_user
+   db=SessionLocal()
+   try:
+       user=db.query(User).filter(User.id==current_user["user_id"]).first()
+       if not user:
+           raise HTTPException(status_code=404,detail="User not found")
+       return user
+   finally:
+         db.close()
 @router.get("/admintest")
 def admintest(current_user:dict=Depends(require_role("admin"))):
     return{"message":"welcome admin!"}
+@router.post("/profile/photo")
+async def upload_profile_photo(image:UploadFile=File(...),current_user:dict=Depends(get_current_user)):
+    allowed_types={"image/jpeg":".jpg","image/png":".png"}
+    if image.content_type not in allowed_types:
+        raise HTTPException(status_code=400,detail="Only JPG and PNG images are allowed.")
+    contents=await image.read()
+    if len(contents)>5*1024*1024:
+        raise HTTPException(status_code=400,detail="Image must be smaller than 5 MB.")
+    if not contents:
+        raise HTTPException(status_code=400,detail="Please select an image.")
+    filename=f"{uuid4().hex}{allowed_types[image.content_type]}"
+    file_path=PROFILE_IMAGE_DIR/filename
+    db=SessionLocal()
+    try:
+        user=db.query(User).filter(User.id==current_user["user_id"]).first()
+        if not user:
+            raise HTTPException(status_code=404,detail="User not found")
+        if current_user["role"] not in ["patient","dermatologist","admin"]:
+            raise HTTPException(status_code=403,detail="Access denied")
+        file_path.write_bytes(contents)
+        user.profile_image=filename
+        db.commit()
+        return {"message":"Profile photo uploaded successfully."}
+    finally:
+        db.close()
+@router.get("/profile/photo")
+def get_profile_photo(current_user:dict=Depends(get_current_user)):
+    db=SessionLocal()
+    try:
+        user=db.query(User).filter(User.id==current_user["user_id"]).first()
+        if current_user["role"] not in ["patient","dermatologist","admin"]:
+            raise HTTPException(status_code=403,detail="Access denied")
+        if not user or not user.profile_image:
+            raise HTTPException(status_code=404,detail="Profile photo not found")
+        file_path=PROFILE_IMAGE_DIR/user.profile_image
+        if not file_path.is_file():
+            raise HTTPException(status_code=404,detail="Profile photo not found")
+        return FileResponse(file_path)
+    finally:
+        db.close()
+@router.post("/forgot-password")
+async def forgot_password(email:str=Body(...,embed=True)):
+    db=SessionLocal()
+    try:
+        user=db.query(User).filter(User.email==email).first()
+        message="If this email is registered, a password reset link will be sent."
+        if not user:
+            return {"message":message}
+        reset_id=str(uuid4())
+        user.reset_token_id=reset_id
+        db.commit()
+        token=create_password_reset_token(user.id,reset_id)
+        reset_url=os.getenv(
+            "FRONTEND_RESET_URL",
+            "http://127.0.0.1:5500/frontend/reset-password.html"
+        )
+        reset_link=f"{reset_url}?token={token}"
+        try:
+            await send_password_reset_email(user.email,reset_link)
+        except Exception as error:
+            print("Password reset email error:",error)
+            user.reset_token_id=None
+            db.commit()
+        return {"message":message}
+    finally:
+        db.close()
+@router.post("/reset-password")
+def reset_password(token:str=Body(...,embed=True),password:str=Body(...,embed=True)):
+    if len(password)<8:
+        raise HTTPException(status_code=400,detail="Password must contain at least 8 characters.")
+    token_data=verify_password_reset_token(token)
+    if not token_data:
+        raise HTTPException(status_code=400,detail="Invalid or expired reset link.")
+    db=SessionLocal()
+    try:
+        user=db.query(User).filter(User.id==token_data["user_id"],User.reset_token_id==token_data["reset_token_id"]).first()
+        if not user:
+            raise HTTPException(status_code=400,detail="Invalid or expired reset link.")
+        user.password=password_hash.hash(password)
+        user.reset_token_id=None
+        db.commit()
+        return {"message":"Password reset successfully."}
+    finally:
+        db.close()

@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.database import Base, engine
 from backend.models.user import User as UserModel
-from backend.models.prediction import Prediction
+from backend.models.prediction import Prediction,PredictionResult
 from backend.models.appointment import Appointment
 from backend.routes.users import router as user_router
 from backend.routes.admin import router as admin_router
@@ -23,7 +23,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
-app.include_router(user_router)
+app.include_router(user_router,prefix="/users",tags=["Users"])
 app.include_router(admin_router)
 app.include_router(dermatologist_router,prefix="/dermatologist",tags=["Dermatologist"])
 app.include_router(predictons_router,prefix="/predictions",tags=["Predictions"])

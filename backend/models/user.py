@@ -1,4 +1,4 @@
-from sqlalchemy import Column,Integer,String,Boolean
+from sqlalchemy import Column,Integer,String,Boolean,Date
 from backend.database import Base
 class User(Base):
     __tablename__="users"
@@ -13,3 +13,7 @@ class User(Base):
     medical_qualification=Column(String(40),nullable=True)
     clinic_name=Column(String(60),nullable=True)
     certificate_path=Column(String(255),nullable=True)
+    phone_number=Column(String(15),nullable=True)
+    date_of_birth=Column(Date,nullable=True)
+    profile_image=Column(String(255),nullable=True)
+    reset_token_id=Column(String(36),nullable=True)

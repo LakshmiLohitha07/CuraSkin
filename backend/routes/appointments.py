@@ -26,23 +26,49 @@ def book_appointment(appointment_data:AppointmentCreate,current_user:dict=Depend
         db.add(new_appointment)
         db.commit()
         db.refresh(new_appointment)
-        return new_appointment
+        return {
+        "id":new_appointment.id,
+        "patient_id":new_appointment.patient_id,
+        "dermatologist_id":new_appointment.dermatologist_id,
+        "dermatologist_name":doctor.name,
+        "appointment_date":new_appointment.appointment_date,
+        "status":new_appointment.status,
+        "created_at":new_appointment.created_at,
+        "proposed_date":new_appointment.proposed_date,
+        "rescheduled_by":new_appointment.rescheduled_by
+    }
     finally:
         db.close()
 @router.get("/my-appointments",response_model=list[AppointmentResponse])
 def get_my_appointments(current_user:dict=Depends(require_role("patient"))):
     db=SessionLocal()
     try:
-        appointments=db.query(Appointment).filter(Appointment.patient_id==current_user["user_id"]).all()
-        return appointments
+        appointments=db.query(Appointment,User.name.label("dermatologist_name"))\
+            .join(User,Appointment.dermatologist_id==User.id)\
+            .filter(Appointment.patient_id==current_user["user_id"]).all()
+        return [
+            {
+                **appointment.__dict__,
+                "dermatologist_name":dermatologist_name
+            }
+            for appointment,dermatologist_name in appointments
+        ]
     finally:
         db.close()
 @router.get("/doctor-appointments",response_model=list[AppointmentResponse])
 def get_doctor_appointments(current_user:dict=Depends(require_approved_dermatologist)):
     db=SessionLocal()
     try:
-        appointments=db.query(Appointment).filter(Appointment.dermatologist_id==current_user["user_id"]).all()
-        return appointments
+        appointments=db.query(Appointment,User.name.label("dermatologist_name"))\
+            .join(User,Appointment.dermatologist_id==User.id)\
+            .filter(Appointment.dermatologist_id==current_user["user_id"]).all()
+        return [
+            {
+                **appointment.__dict__,
+                "dermatologist_name":dermatologist_name
+            }
+            for appointment,dermatologist_name in appointments
+        ]
     finally:
         db.close()
 @router.patch("/{appointment_id}/status")

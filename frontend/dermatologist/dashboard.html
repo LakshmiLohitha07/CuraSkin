@@ -17,6 +17,7 @@
                 <button class="nav-link active" data-section="overview">Dashboard</button>
                 <button class="nav-link" data-section="appointments">Appointments</button>
                 <button class="nav-link" data-section="reschedules">Reschedule Requests</button>
+                <button class="nav-link" data-section="profile">My Profile</button>
             </nav>
             <button id="logoutBtn" class="logout-btn">Logout</button>
         </aside>
@@ -77,6 +78,44 @@
                     <p>Loading requests...</p>
                 </div>
             </section>
+            <section id="profile" class="dashboard-section">
+            <div class="section-heading">
+                <h1>My Profile</h1>
+                <p>View and manage your personal information.</p>
+            </div>
+
+            <div class="content-card">
+                <div id="profileDetails">
+                    <p>Loading profile...</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="success-modal" id="profileSuccessModal">
+            <div class="success-modal-content">
+                <div class="success-icon">✓</div>
+                <h2 id="profileSuccessTitle">Success!</h2>
+                <p id="profileSuccessMessage">Your profile has been updated successfully.</p>
+                <button type="button" onclick="closeProfileSuccess()">OK</button>
+            </div>
+        </div>
+            <div class="success-modal" id="appointmentConfirmModal">
+                <div class="success-modal-content">
+                    <div class="success-icon">?</div>
+                    <h2 id="appointmentConfirmTitle">Confirm Appointment?</h2>
+                    <p id="appointmentConfirmMessage"></p>
+                    <button type="button" onclick="confirmAppointmentAction()">Yes, Continue</button>
+                    <button type="button" onclick="closeAppointmentConfirm()">No, Go Back</button>
+                </div>
+            </div>
+            <div class="success-modal" id="appointmentSuccessModal">
+                <div class="success-modal-content">
+                    <div class="success-icon">✓</div>
+                    <h2 id="appointmentSuccessTitle">Success!</h2>
+                    <p id="appointmentSuccessMessage"></p>
+                    <button type="button" onclick="closeAppointmentSuccess()">OK</button>
+                </div>
+            </div>
         </main>
     </div>
 

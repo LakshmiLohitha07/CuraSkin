@@ -19,6 +19,7 @@
                 <button class="nav-link" data-section="history">Prediction History</button>
                 <button class="nav-link" data-section="dermatologists">Find Dermatologists</button>
                 <button class="nav-link" data-section="appointments">My Appointments</button>
+                <button class="nav-link" data-section="profile">My Profile</button>
             </nav>
             <button id="logoutBtn" class="logout-btn">Logout</button>
         </aside>
@@ -56,12 +57,6 @@
                         <button data-section="appointments">View Appointments</button>
                     </div>
                 </div>
-                <div class="content-card">
-                    <h2>Recent Predictions</h2>
-                    <div id="recentPredictions">
-                        <p>No predictions yet.</p>
-                    </div>
-                </div>
             </section>
             <section id="prediction" class="dashboard-section">
                 <div class="section-heading">
@@ -70,8 +65,22 @@
                 </div>
                 <div class="content-card">
                     <form id="predictionForm">
-                        <label for="skinImage">Choose Skin Image</label>
-                        <input type="file" id="skinImage" accept=".jpg,.jpeg,.png" required>
+                         <label for="skinImage" class="upload-box">
+                            <label for="skinImage" class="upload-box">
+                                <svg class="upload-icon" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="1.7"
+                                            stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M7 18H6a4 4 0 0 1-.5-7.97A6.5 6.5 0 0 1 18 8a5 5 0 0 1 0 10h-1"/>
+                                            <path d="M12 21V12"/>
+                                            <path d="m8.5 15.5 3.5-3.5 3.5 3.5"/>
+                                        </svg>
+                                 <strong>Upload your skin image</strong>
+                                <span>Click here to <b>Browse files</b></span>
+                                <small>Supported formats: JPG, JPEG, PNG</small>
+                                <span id="fileName" class="file-name">No file selected</span>
+                                <input type="file" id="skinImage" accept=".jpg,.jpeg,.png" required>
+                            </label>
+                        </label>
                         <button type="submit" id="predictBtn">Upload and Predict</button>
                     </form>
                     <div id="predictionResult"></div>
@@ -107,6 +116,66 @@
                     <p>Loading appointments...</p>
                 </div>
             </section>
+            <div id="imageModal" class="image-modal">
+            <div class="image-modal-content">
+                <button class="close-modal" onclick="closeImageModal()">&times;</button>
+                <img id="previewImage" src="" alt="Prediction Image">
+            </div>
+        </div>
+        <div id="successModal" class="success-modal">
+            <div class="success-modal-content">
+                <div class="success-icon">✓</div>
+                <h2>Appointment Requested!</h2>
+                <p>Your appointment request has been submitted successfully.</p>
+                <p class="success-note">Waiting for dermatologist confirmation.</p>
+                <button onclick="closeSuccessModal()">OK</button>
+            </div>
+        </div>
+        <div id="rescheduleModal" class="success-modal">
+        <div class="success-modal-content">
+            <h2>Reschedule Appointment</h2>
+            <p>Select your preferred new date and time.</p>
+            <div class="appointment-input">
+                <label for="rescheduleDate">New Date</label>
+                <input type="date" id="rescheduleDate">
+            </div>
+            <div class="appointment-input">
+                <label for="rescheduleTime">New Time</label>
+                <input type="time" id="rescheduleTime" step="60">
+            </div>
+            <button onclick="submitReschedule()">Submit Request</button>
+            <button onclick="closeRescheduleModal()" class="cancel-btn">Cancel</button>
+        </div>
+</div>
+<section id="profile" class="dashboard-section">
+    <div class="section-heading">
+        <h1>My Profile</h1>
+        <p>View and manage your personal information.</p>
+    </div>
+
+    <div class="content-card">
+        <div id="profileDetails">
+            <p>Loading profile...</p>
+        </div>
+    </div>
+</section>
+<div class="success-modal" id="profileSuccessModal">
+    <div class="success-modal-content">
+        <div class="success-icon">✓</div>
+        <h2 id="profileSuccessTitle">Success!</h2>
+        <p id="profileSuccessMessage">Your profile has been updated successfully.</p>
+        <button type="button" onclick="closeProfileSuccess()">OK</button>
+    </div>
+</div>
+<div class="success-modal" id="cancelConfirmModal">
+    <div class="success-modal-content">
+        <div class="success-icon">?</div>
+        <h2>Cancel Appointment?</h2>
+        <p>Are you sure you want to cancel this appointment?</p>
+        <button type="button" onclick="confirmCancelAppointment()">Yes, Cancel</button>
+        <button type="button" onclick="closeCancelConfirm()">No, Keep It</button>
+    </div>
+</div>
         </main>
     </div>
     <script src="../js/patient-dashboard.js"></script>

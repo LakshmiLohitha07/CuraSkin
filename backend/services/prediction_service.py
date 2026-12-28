@@ -26,7 +26,13 @@ def predict_skin_condition(image_path):
     image_array=preprocess_input(image_array)
     image_array=np.expand_dims(image_array,axis=0)
     predictions=model.predict(image_array,verbose=0)[0]
-    predicted_index=int(np.argmax(predictions))
-    predicted_disease=CLASS_NAMES[predicted_index]
-    confidence=float(predictions[predicted_index])
-    return{"predicted_disease":predicted_disease,"confidence":confidence}
+    # predicted_index=int(np.argmax(predictions))
+    # predicted_disease=CLASS_NAMES[predicted_index]
+    # confidence=float(predictions[predicted_index])
+    top_indices=np.argsort(predictions)[::-1][:3]
+    top_predictions=[]
+    for index in top_indices:
+        top_predictions.append({
+            "disease":CLASS_NAMES[int(index)],"confidence":float(predictions[index])
+        })
+    return{"predicted_disease":top_predictions[0]["disease"],"confidence":top_predictions[0]["confidence"],"top_predictions":top_predictions}

@@ -19,3 +19,34 @@ def create_access_token(data:dict):
         algorithm=ALGORITHM
     )
     return encoded_jwt
+def create_password_reset_token(user_id:int,reset_token_id:str):
+    expire=datetime.now(timezone.utc)+timedelta(minutes=15)
+
+    payload={
+        "user_id":user_id,
+        "reset_token_id":reset_token_id,
+        "purpose":"password_reset",
+        "exp":expire
+    }
+
+    return jwt.encode(payload,SECRET_KEY,algorithm=ALGORITHM)
+
+
+def verify_password_reset_token(token:str):
+    try:
+        payload=jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM]
+        )
+
+        if payload.get("purpose")!="password_reset":
+            return None
+
+        return {
+            "user_id":payload.get("user_id"),
+            "reset_token_id":payload.get("reset_token_id")
+        }
+
+    except jwt.InvalidTokenError:
+        return None

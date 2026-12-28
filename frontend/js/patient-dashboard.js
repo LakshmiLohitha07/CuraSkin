@@ -31,6 +31,7 @@ function showSection(sectionName){
     if(sectionName==="history") loadHistory();
     if(sectionName==="dermatologists") loadDermatologists();
     if(sectionName==="appointments") loadAppointments();
+    if(sectionName==="profile") loadProfile();
 }
 navLinks.forEach(link=>{
     link.addEventListener("click",()=>{
@@ -57,18 +58,8 @@ async function loadDashboard(){
         document.getElementById("totalPredictions").textContent=history.length;
         document.getElementById("totalAppointments").textContent=appointments.length;
         document.getElementById("totalDoctors").textContent=doctors.length;
-        const recent=document.getElementById("recentPredictions");
-        if(history.length===0){
-            recent.textContent="No predictions yet.";
-        }else{
-            recent.innerHTML=history.slice(-3).reverse().map(item=>`
-                <div class="history-item">
-                    <h3>${item.predicted_disease||"Prediction unavailable"}</h3>
-                    <p>Confidence: ${item.confidence!=null?(item.confidence*100).toFixed(2)+"%":"N/A"}</p>
-                </div>
-            `).join("");
-        }
-    }catch(error){
+    }
+    catch(error){
         console.error("Dashboard loading error:",error);
     }
 }
@@ -76,6 +67,7 @@ document.getElementById("predictionForm").addEventListener("submit",async functi
     e.preventDefault();
     const image=document.getElementById("skinImage").files[0];
     const result=document.getElementById("predictionResult");
+    showSection("prediction");
     const button=document.getElementById("predictBtn");
     if(!image) return;
     const formData=new FormData();
@@ -88,15 +80,35 @@ document.getElementById("predictionForm").addEventListener("submit",async functi
             method:"POST",
             body:formData
         });
-        result.innerHTML=`
-            <div class="content-card">
-                <h2>Prediction Result</h2>
-                <h3>${data.predicted_disease}</h3>
-                <p>Confidence: ${(data.confidence*100).toFixed(2)}%</p>
-                <p>${data.disclaaimer}</p>
+         result.innerHTML=`
+            <div class="prediction-result-card">
+                <h2>Prediction Results</h2>
+                <p class="result-subtitle">AI-generated analysis of your uploaded image</p>
+                <div class="prediction-table-wrapper">
+                    <table class="prediction-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Predicted Condition</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.top_predictions.map((item,index)=>`
+                                <tr class="${index===0?"top-result":""}">
+                                    <td>
+                                        <span class="rank-badge">${index+1}</span>
+                                    </td>
+                                    <td>${item.disease}</td>
+                                    <td class="confidence-value">${(item.confidence*100).toFixed(2)}%</td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         `;
-        document.getElementById("skinImage").value="";
+        showSection("prediction")
         loadDashboard();
     }catch(error){
         result.textContent=error.message;
@@ -105,24 +117,36 @@ document.getElementById("predictionForm").addEventListener("submit",async functi
         button.textContent="Upload and Predict";
     }
 });
+document.getElementById("skinImage").addEventListener("change",function(){
+    const fileName=document.getElementById("fileName");
+    fileName.textContent=this.files.length ? this.files[0].name : "No file selected";
+});
 async function loadHistory(){
     const container=document.getElementById("historyList");
     container.textContent="Loading...";
     try{
         const history=await apiRequest("/predictions/history");
+        console.log("Prediction history:",history);
         if(history.length===0){
             container.textContent="No prediction history available.";
             return;
         }
-
-        container.innerHTML=history.map(item=>`
+        container.innerHTML=history.map((item,index)=>`
             <div class="history-item">
-                <h3>${item.predicted_disease||"Prediction unavailable"}</h3>
-                <p>Confidence: ${item.confidence!=null?(item.confidence*100).toFixed(2)+"%":"N/A"}</p>
-                <button onclick="viewPredictionImage(${item.id})">View Image</button>
+                  <h3>Prediction #${index+1}</h3>
+                  <div class="history-results">
+                    ${item.top_predictions.map((result,index)=>`
+                        <p>
+                            ${index+1}. ${result.disease} :
+                            ${(result.confidence*100).toFixed(2)}%
+                        </p>
+                    `).join("")}
+                </div>
+                <button onclick="viewPredictionImage(${item.id})">
+                    View Image
+                </button>
             </div>
         `).join("");
-
     }catch(error){
         container.textContent=error.message;
     }
@@ -132,13 +156,23 @@ async function viewPredictionImage(id){
         const response=await fetch(`${API_URL}/predictions/image/${id}`,{
             headers:{"Authorization":`Bearer ${token}`}
         });
-        if(!response.ok) throw new Error("Unable to load image");
+        if(!response.ok){
+            throw new Error("Unable to load image");}
         const blob=await response.blob();
         const imageURL=URL.createObjectURL(blob);
-        window.open(imageURL,"_blank");
+        document.getElementById("previewImage").src=imageURL;
+        document.getElementById("imageModal").style.display="flex";
     }catch(error){
         alert(error.message);
     }
+}
+function closeImageModal(){
+    const modal=document.getElementById("imageModal");
+    const image=document.getElementById("previewImage");
+
+    URL.revokeObjectURL(image.src);
+    image.src="";
+    modal.style.display="none";
 }
 async function loadDermatologists(){
     const container=document.getElementById("doctorList");
@@ -153,9 +187,15 @@ async function loadDermatologists(){
             <div class="doctor-card">
                 <h3>${doctor.name}</h3>
                 <p>${doctor.medical_qualification||"Qualification not available"}</p>
-                <p>${doctor.clinic_name||"Clinic not available"}</p
-                <label>Choose Appointment Date and Time</label>
-                <input type="datetime-local" id="date-${doctor.id}">
+                <p>${doctor.clinic_name||"Clinic not available"}</p>
+                <div class="appointment-input">
+                    <label for="date-${doctor.id}">Appointment Date</label>
+                    <input type="date" id="date-${doctor.id}">
+                </div>
+                <div class="appointment-input">
+                    <label for="time-${doctor.id}">Appointment Time</label>
+                    <input type="time" id="time-${doctor.id}" step="60">
+                </div>
                 <button onclick="bookAppointment(${doctor.id})">
                     Book Appointment
                 </button>
@@ -168,18 +208,20 @@ async function loadDermatologists(){
 }
 async function bookAppointment(doctorId){
     const dateInput=document.getElementById(`date-${doctorId}`);
-    const selectedDate=dateInput.value
-    if(!selectedDate){
-        alert("Please select an appointment date and time.");
+    const timeInput=document.getElementById(`time-${doctorId}`);
+    const selectedDate=dateInput.value;
+    const selectedTime=timeInput.value;
+    if(!selectedDate || !selectedTime){
+        alert("Please select both appointment date and time.");
         return;
     }
-    const appointmentDate=new Date(selectedDate);
+    const appointmentDate=new Date(`${selectedDate}T${selectedTime}:00`);
     if(appointmentDate<=new Date()){
         alert("Please select a future date and time.");
         return;
     }
     try{
-        const data=await apiRequest("/appointments/book",{
+        await apiRequest("/appointments/book",{
             method:"POST",
             headers:{"Content-Type":"application/json"},
             body:JSON.stringify({
@@ -187,19 +229,24 @@ async function bookAppointment(doctorId){
                 appointment_date:appointmentDate.toISOString()
             })
         });
-        alert("Appointment booked successfully! Your appointment is pending confirmation.");
+       document.getElementById("successModal").style.display="flex";
         dateInput.value="";
+        timeInput.value="";
         loadAppointments();
         loadDashboard();
     }catch(error){
         alert(error.message);
     }
 }
+function closeSuccessModal(){
+                document.getElementById("successModal").style.display="none";
+            }
 async function loadAppointments(){
     const container=document.getElementById("appointmentList");
     container.textContent="Loading...";
     try{
         const appointments=await apiRequest("/appointments/my-appointments");
+        console.log("Appointment data:", appointments);
         if(appointments.length===0){
             container.textContent="You have no appointments yet.";
             return;
@@ -207,17 +254,11 @@ async function loadAppointments(){
         container.innerHTML=appointments.map(item=>`
             <div class="history-item">
                 <h3>Appointment #${item.id}</h3>
-                <p>Date: ${new Date(item.appointment_date).toLocaleString("en-IN",{
-                    dateStyle:"medium",
-                    timeStyle:"short"
-                })}</p>
+                <p><strong>Dermatologist:</strong> ${item.dermatologist_name}</p>
+                <p>Date: ${formatAppointmentDate(item.appointment_date)}</p>
                 <p>Status: ${item.status}</p>
-
                 ${item.status==="reschedule_requested"?`
-                    <p><strong>Proposed Date:</strong> ${new Date(item.proposed_date).toLocaleString("en-IN",{
-                        dateStyle:"medium",
-                        timeStyle:"short"
-                    })}</p>
+                    <p><strong>Proposed Date:</strong> ${formatAppointmentDate(item.proposed_date)}</p>
                     <button onclick="respondToReschedule(${item.id},'accept')">Accept New Date</button>
                     <button onclick="respondToReschedule(${item.id},'reject')">Reject New Date</button>
                 `:""}
@@ -235,36 +276,68 @@ async function loadAppointments(){
         container.textContent=error.message;
     }
 }
-async function cancelAppointment(id){
-    if(!confirm("Are you sure you want to cancel this appointment?")) return;
+let appointmentToCancel=null;
+
+function cancelAppointment(id){
+    appointmentToCancel=id;
+    document.getElementById("cancelConfirmModal").style.display="flex";
+}
+function closeCancelConfirm(){
+    document.getElementById("cancelConfirmModal").style.display="none";
+    appointmentToCancel=null;
+}
+async function confirmCancelAppointment(){
+    if(appointmentToCancel===null) return;
     try{
-        await apiRequest(`/appointments/${id}/cancel`,{
+        await apiRequest(`/appointments/${appointmentToCancel}/cancel`,{
             method:"PATCH"
         });
-        alert("Appointment cancelled successfully.");
-        loadAppointments();
-        loadDashboard();
+        closeCancelConfirm();
+        showProfileSuccess(
+            "Appointment Cancelled!",
+            "Your appointment has been cancelled successfully."
+        );
+        await loadAppointments();
+        await loadDashboard();
     }catch(error){
+        closeCancelConfirm();
         alert(error.message);
     }
 }
-async function rescheduleAppointment(id){
-    const selectedDate=prompt("Enter new appointment date and time (YYYY-MM-DDTHH:MM):");
-    if(!selectedDate) return;
-    const proposedDate=new Date(selectedDate);
-    if(isNaN(proposedDate.getTime())||proposedDate<=new Date()){
-        alert("Please enter a valid future date and time.");
+let selectedAppointmentId=null;
+function rescheduleAppointment(id){
+    selectedAppointmentId=id;
+    document.getElementById("rescheduleDate").value="";
+    document.getElementById("rescheduleTime").value="";
+    document.getElementById("rescheduleDate").min=
+        new Date().toLocaleDateString("en-CA");
+    document.getElementById("rescheduleModal").style.display="flex";
+}
+function closeRescheduleModal(){
+    document.getElementById("rescheduleModal").style.display="none";
+}
+async function submitReschedule(){
+    const selectedDate=document.getElementById("rescheduleDate").value;
+    const selectedTime=document.getElementById("rescheduleTime").value;
+    if(!selectedDate || !selectedTime){
+        alert("Please select both date and time.");
+        return;
+    }
+    const proposedDate=new Date(`${selectedDate}T${selectedTime}:00`);
+    if(proposedDate<=new Date()){
+        alert("Please select a future date and time.");
         return;
     }
     try{
-        await apiRequest(`/appointments/${id}/reschedule`,{
+        await apiRequest(`/appointments/${selectedAppointmentId}/reschedule`,{
             method:"PATCH",
             headers:{"Content-Type":"application/json"},
             body:JSON.stringify({
                 proposed_date:proposedDate.toISOString()
             })
         });
-        alert("Reschedule request sent successfully.");
+        closeRescheduleModal();
+        document.getElementById("successModal").style.display="flex";
         loadAppointments();
         loadDashboard();
     }catch(error){
@@ -279,13 +352,143 @@ async function respondToReschedule(id,action){
             headers:{"Content-Type":"application/json"},
             body:JSON.stringify({action:action})
         });
-
         alert("Reschedule request processed successfully.");
         loadAppointments();
         loadDashboard();
-
     }catch(error){
         alert(error.message);
     }
+}
+function formatAppointmentDate(value){
+    const hasTimezone = /Z$|[+-]\d{2}:\d{2}$/i.test(value);
+    const date = new Date(
+        hasTimezone ? value : `${value}Z`
+    );
+    return date.toLocaleString("en-IN", {
+        dateStyle:"medium",
+        timeStyle:"short"
+    });
+}
+async function loadProfile(){
+    const container=document.getElementById("profileDetails");
+    try{
+        const profile=await apiRequest("/users/me");
+        container.innerHTML=`
+            <div class="profile-info">
+                <div class="profile-photo-section">
+                    <img id="profileImage" src="" alt="Profile Photo">
+                    <h2>${profile.name}</h2>
+                    <p>${profile.role}</p>
+                    <input type="file" id="profilePhotoInput" accept=".jpg,.jpeg,.png" hidden>
+                    <button type="button" onclick="document.getElementById('profilePhotoInput').click()">
+                        Change Photo
+                    </button>
+                </div>
+                <h2>Personal Information</h2>
+                <label>Full Name</label>
+                <input type="text" id="profileName" value="${profile.name||''}">
+                <label>Email Address</label>
+                <input type="email" id="profileEmail" value="${profile.email||''}">
+                <label>Phone Number</label>
+                <input type="text" id="profilePhone" value="${profile.phone_number||''}">
+                <label>Date of Birth</label>
+                <input type="date" id="profileDOB" value="${profile.date_of_birth||''}">
+                <h2 style="margin-top:30px;">Account Information</h2>
+                <label>Account ID</label>
+                <input type="text" value="${profile.id}" disabled>
+                <label>Account Role</label>
+                <input type="text" value="${profile.role}" disabled>
+                <button type="button" onclick="updateProfile()">Save Changes</button>
+            </div>
+        `;
+        loadProfilePhoto();
+        document.getElementById("profilePhotoInput").addEventListener("change",uploadProfilePhoto);
+    }catch(error){
+        container.textContent=error.message;
+    }
+}
+async function loadProfilePhoto(){
+    const image=document.getElementById("profileImage");
+    try{
+        const response=await fetch(`${API_URL}/users/profile/photo`,{
+            headers:{
+                "Authorization":`Bearer ${token}`
+            }
+        });
+        if(response.ok){
+            const blob=await response.blob();
+            image.src=URL.createObjectURL(blob);
+        }else{
+            image.src="../images/default-profile.png";
+        }
+    }catch(error){
+        console.log("Profile photo not available.");
+    }
+}
+async function uploadProfilePhoto(event){
+    const file=event.target.files[0];
+    if(!file) return;
+    if(!["image/jpeg","image/png"].includes(file.type)){
+        alert("Only JPG and PNG images are allowed.");
+        return;
+    }
+    if(file.size>5*1024*1024){
+        alert("Image must be smaller than 5 MB.");
+        return;
+    }
+    const formData=new FormData();
+    formData.append("image",file);
+    try{
+        const response=await fetch(`${API_URL}/users/profile/photo`,{
+            method:"POST",
+            headers:{
+                "Authorization":`Bearer ${token}`
+            },
+            body:formData
+        });
+        const result=await response.json()
+        if(!response.ok){
+            throw new Error(result.detail||"Photo upload failed.");
+        }
+        showProfileSuccess("Photo Updated!","Your profile photo has been changed successfully.");
+        loadProfilePhoto();
+    }catch(error){
+        alert(error.message);
+    }
+}
+async function updateProfile(){
+    const name=document.getElementById("profileName").value.trim();
+    const email=document.getElementById("profileEmail").value.trim();
+    const phone_number=document.getElementById("profilePhone").value.trim();
+    const date_of_birth=document.getElementById("profileDOB").value;
+    if(!name||!email){
+        alert("Please fill in your name and email.");
+        return;
+    }
+    try{
+        const updatedUser=await apiRequest("/users/profile",{
+            method:"PUT",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                name,
+                email,
+                phone_number:phone_number||null,
+                date_of_birth:date_of_birth||null
+            })
+        });
+        localStorage.setItem("user",JSON.stringify(updatedUser));
+        showProfileSuccess("Profile Updated!","Your personal information has been saved successfully.");
+        loadProfile();
+    }catch(error){
+        alert(error.message);
+    }
+}
+function showProfileSuccess(title,message){
+    document.getElementById("profileSuccessTitle").textContent=title;
+    document.getElementById("profileSuccessMessage").textContent=message;
+    document.getElementById("profileSuccessModal").style.display="flex";
+}
+function closeProfileSuccess(){
+    document.getElementById("profileSuccessModal").style.display="none";
 }
 loadDashboard();

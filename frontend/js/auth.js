@@ -13,7 +13,7 @@ if(loginForm){
         loginBtn.textContent="Signing in...";
         message.textContent="";
         try{
-            const response=await fetch(`${API_URL}/login`,{
+            const response=await fetch(`${API_URL}/users/login`,{
                 method:"POST",
                 headers:{"Content-Type":"application/json"},
                 body:JSON.stringify({email,password})
@@ -60,7 +60,7 @@ if(registerForm){
         const name=document.getElementById("name").value;
         const email=document.getElementById("email").value;
         const password=document.getElementById("password").value;
-        let endpoint="/register";
+        let endpoint="/users/register";
         let body;
         if(role==="patient"){
             body=JSON.stringify({name,email,password});
@@ -89,12 +89,17 @@ if(registerForm){
             if(!response.ok){
                 throw new Error(data.detail||"Registration failed");
             }
+           const popup=document.getElementById("successPopup");
+           const successMessage=document.getElementById("successMessage");
             if(role==="patient"){
-                alert("Patient account created successfully!");
+                successMessage.textContent="Patient account created successfully!";
             }else{
-                alert("Application submitted successfully! Please wait for admin verification.");
+                successMessage.textContent="Application submitted successfully! Please wait for admin verification.";
             }
-            window.location.href="index.html"
+            popup.style.display="block";
+            setTimeout(()=>{
+                window.location.href="index.html";
+            },2000);
         }catch(error){
             message.textContent=error.message;
             message.style.color="red";
@@ -104,3 +109,15 @@ if(registerForm){
         }
     });
 }
+document.querySelectorAll(".toggle-password").forEach(button=>{
+    button.addEventListener("click",function(){
+        const input=document.getElementById(this.dataset.target);
+        if(input.type==="password"){
+            input.type="text";
+            this.setAttribute("aria-label","Hide password");
+        }else{
+            input.type="password";
+            this.setAttribute("aria-label","Show password");
+        }
+    });
+});

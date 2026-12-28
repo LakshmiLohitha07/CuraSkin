@@ -43,6 +43,7 @@ function showSection(sectionName){
     if(sectionName==="users") loadUsers();
     if(sectionName==="dermatologists") loadDermatologists();
     if(sectionName==="admins"&&isSuperAdmin) loadAdmins();
+    if(sectionName==="profile") loadProfile();
 }
 navLinks.forEach(link=>{
     link.addEventListener("click",()=>{
@@ -145,18 +146,47 @@ async function loadDermatologists(){
         container.textContent=error.message;
     }
 }
-async function updateDoctor(id,action){
-    if(!confirm(`Are you sure you want to ${action} this application?`)) return;
+let selectedDoctorId=null;
+let selectedDoctorAction=null;
+function updateDoctor(id,action){
+    selectedDoctorId=id;
+    selectedDoctorAction=action;
+    document.getElementById("doctorConfirmTitle").textContent=
+        action==="approve"?"Approve Application?":"Reject Application?";
+    document.getElementById("doctorConfirmMessage").textContent=
+        action==="approve"
+        ?"Are you sure you want to approve this dermatologist application?"
+        :"Are you sure you want to reject this dermatologist application?";
+    document.getElementById("doctorConfirmModal").style.display="flex";
+}
+async function confirmDoctorAction(){
+    const id=selectedDoctorId;
+    const action=selectedDoctorAction;
     try{
         await apiRequest(`/dermatologists/${id}/${action}`,{
             method:"PATCH"
         });
-        alert(`Dermatologist ${action}d successfully.`);
+        closeDoctorConfirm();
+        document.getElementById("doctorSuccessTitle").textContent="Success!";
+        document.getElementById("doctorSuccessMessage").textContent=
+            action==="approve"
+            ?"Dermatologist application approved successfully!"
+            :"Dermatologist application rejected successfully!";
+        document.getElementById("doctorSuccessModal").style.display="flex";
         loadDermatologists();
         loadDashboard();
     }catch(error){
+        closeDoctorConfirm();
         alert(error.message);
     }
+}
+function closeDoctorConfirm(){
+    document.getElementById("doctorConfirmModal").style.display="none";
+    selectedDoctorId=null;
+    selectedDoctorAction=null;
+}
+function closeDoctorSuccess(){
+    document.getElementById("doctorSuccessModal").style.display="none";
 }
 async function viewCertificate(id){
     try{
@@ -164,15 +194,30 @@ async function viewCertificate(id){
             `${API_URL}/dermatologists/${id}/certificate`,
             {headers:{"Authorization":`Bearer ${token}`}}
         );
+        console.log("Certificate status:",response.status);
+        console.log("Content type:",response.headers.get("content-type"));
         if(!response.ok){
             const data=await response.json();
             throw new Error(data.detail||"Unable to open certificate");
         }
         const blob=await response.blob();
+        console.log("Certificate size:",blob.size);
         const fileURL=URL.createObjectURL(blob);
-        window.open(fileURL,"_blank");
+        document.getElementById("certificateFrame").src=fileURL;
+        document.getElementById("certificateModal").style.display="flex";
     }catch(error){
+        console.error("Certificate error:",error);
         alert(error.message);
+    }
+}
+function closeCertificate(){
+    const frame=document.getElementById("certificateFrame");
+    const modal=document.getElementById("certificateModal");
+    const fileURL=frame.src;
+    frame.src="";
+    modal.style.display="none";
+    if(fileURL.startsWith("blob:")){
+        URL.revokeObjectURL(fileURL);
     }
 }
 async function loadAdmins(){
@@ -221,12 +266,147 @@ if(adminForm&&isSuperAdmin){
                 headers:{"Content-Type":"application/json"},
                 body:JSON.stringify(adminData)
             });
-            alert("New admin created successfully.");
+            document.getElementById("doctorSuccessTitle").textContent="Success!";
+            document.querySelector("#doctorSuccessModal .success-icon").textContent="✓";
+            document.getElementById("doctorSuccessMessage").textContent=
+                "New admin created successfully!";
+            document.getElementById("doctorSuccessModal").style.display="flex";
             adminForm.reset();
             await loadAdmins();
         }catch(error){
-            alert(error.message);
+            const message=error.message.toLowerCase();
+            const alreadyRegistered=message.includes("email");
+            document.getElementById("doctorSuccessTitle").textContent=
+                alreadyRegistered?"Email Already Registered":"Error";
+            document.querySelector("#doctorSuccessModal .success-icon").textContent=
+                alreadyRegistered?"!":"×";
+            document.getElementById("doctorSuccessMessage").textContent=
+                alreadyRegistered
+                ?"This email address is already registered. Please use another email."
+                :error.message;
+            document.getElementById("doctorSuccessModal").style.display="flex";
         }
     });
+}
+async function loadProfile(){
+    const container=document.getElementById("profileDetails");
+    try{
+        const profile=await apiRequest("/users/me");
+        const accountRole=profile.is_super_admin?"Super Admin":"Admin";
+        container.innerHTML=`
+            <div class="profile-info">
+                <div class="profile-photo-section">
+                    <img id="profileImage" src="" alt="Profile Photo">
+                    <h2>${profile.name||"Admin"}</h2>
+                    <p>${accountRole}</p>
+                    <input type="file" id="profilePhotoInput" accept=".jpg,.jpeg,.png" hidden>
+                    <button type="button" onclick="document.getElementById('profilePhotoInput').click()">
+                        Change Photo
+                    </button>
+                </div>
+                <h2>Personal Information</h2>
+                <label>Full Name</label>
+                <input type="text" id="profileName" value="${profile.name||""}">
+                <label>Email Address</label>
+                <input type="email" id="profileEmail" value="${profile.email||""}">
+                <label>Phone Number</label>
+                <input type="tel" id="profilePhone" value="${profile.phone_number||""}">
+                <label>Date of Birth</label>
+                <input type="date" id="profileDOB" value="${profile.date_of_birth||""}">
+                <h2 style="margin-top:30px;">Account Information</h2>
+                <label>Account ID</label>
+                <input type="text" value="${profile.id}" disabled>
+                <label>Account Role</label>
+                <input type="text" value="${accountRole}" disabled>
+                <button type="button" onclick="updateProfile()">Save Changes</button>
+            </div>
+        `;
+        loadProfilePhoto();
+        document.getElementById("profilePhotoInput").addEventListener("change",uploadProfilePhoto);
+    }catch(error){
+        container.textContent=error.message;
+    }
+}
+async function loadProfilePhoto(){
+    const image=document.getElementById("profileImage");
+    try{
+        const response=await fetch(`${API_URL}/users/profile/photo`,{
+            headers:{"Authorization":`Bearer ${token}`}
+        });
+
+        if(response.ok){
+            const blob=await response.blob();
+            image.src=URL.createObjectURL(blob);
+        }else{
+            image.src="../images/default-profile.png";
+        }
+    }catch(error){
+        console.log("Profile photo not available.");
+    }
+}
+async function uploadProfilePhoto(event){
+    const file=event.target.files[0];
+    if(!file) return;
+    if(!["image/jpeg","image/png"].includes(file.type)){
+        alert("Only JPG and PNG images are allowed.");
+        return;
+    }
+    if(file.size>5*1024*1024){
+        alert("Image must be smaller than 5 MB.");
+        return;
+    }
+    const formData=new FormData();
+    formData.append("image",file);
+    try{
+        const response=await fetch(`${API_URL}/users/profile/photo`,{
+            method:"POST",
+            headers:{"Authorization":`Bearer ${token}`},
+            body:formData
+        });
+        const result=await response.json();
+        if(!response.ok){
+            throw new Error(result.detail||"Photo upload failed.");
+        }
+        showProfileSuccess("Photo Updated!","Your profile photo has been changed successfully.");
+        loadProfilePhoto();
+    }catch(error){
+        alert(error.message);
+    }
+}
+async function updateProfile(){
+    const name=document.getElementById("profileName").value.trim();
+    const email=document.getElementById("profileEmail").value.trim();
+    const phone_number=document.getElementById("profilePhone").value.trim();
+    const date_of_birth=document.getElementById("profileDOB").value;
+    if(!name||!email){
+        alert("Please fill in your name and email.");
+        return;
+    }
+    try{
+        const updatedUser=await apiRequest("/users/profile",{
+            method:"PUT",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                name,
+                email,
+                phone_number:phone_number||null,
+                date_of_birth:date_of_birth||null
+            })
+        });
+        localStorage.setItem("user",JSON.stringify(updatedUser));
+        document.getElementById("adminName").textContent=updatedUser.name||"Admin";
+        showProfileSuccess("Profile Updated!","Your personal information has been saved successfully.");
+        loadProfile();
+    }catch(error){
+        alert(error.message);
+    }
+}
+function showProfileSuccess(title,message){
+    document.getElementById("profileSuccessTitle").textContent=title;
+    document.getElementById("profileSuccessMessage").textContent=message;
+    document.getElementById("profileSuccessModal").style.display="flex";
+}
+function closeProfileSuccess(){
+    document.getElementById("profileSuccessModal").style.display="none";
 }
 loadDashboard();

@@ -1,4 +1,5 @@
 from pydantic import BaseModel,EmailStr
+from datetime import date
 class UserCreate(BaseModel):
     name:str
     email:EmailStr
@@ -10,6 +11,9 @@ class UserResponse(BaseModel):
     role:str
     verification_status:str|None=None
     is_super_admin:bool=False
+    phone_number:str|None=None
+    date_of_birth:date|None=None
+    profile_image:str|None=None
     class Config:
         from_attributes=True
 class UserLogin(BaseModel):
@@ -47,3 +51,8 @@ class DermatologistPublicResponse(BaseModel):
     name:str
     medical_qualification:str|None
     clinic_name:str|None
+class UserProfileUpdate(BaseModel):
+    name:str
+    email:EmailStr
+    phone_number:str|None=None
+    date_of_birth:date|None=None
