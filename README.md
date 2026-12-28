@@ -1,63 +1,181 @@
-# CuraSkin 🌿
 
-**CuraSkin** is an AI-powered skin condition classification and dermatologist appointment management web application developed to explore the integration of machine learning with healthcare-oriented software solutions.
+# CuraSkin – Skin Disease Detection System
 
-## ✨ Features
+CuraSkin is a web-based skin disease detection and dermatologist appointment management system. It combines machine learning with a web application to provide experimental skin-condition predictions and help patients manage dermatologist appointments.
 
-- **AI-Based Image Classification:** Upload skin images and receive model-generated classification predictions.
-- **Patient Dashboard:** Manage appointments and view prediction history.
-- **Dermatologist Dashboard:** Manage applications and patient appointments.
-- **Appointment Management:** Book, cancel and reschedule dermatologist appointments.
-- **Admin Dashboard:** Manage users, administrators and dermatologist applications.
-- **Authentication & Authorization:** Login system with role-based access control.
+## About the Project
 
-## 🛠️ Tech Stack
+CuraSkin allows patients to upload skin images and receive predictions from a trained deep learning model. It also provides appointment management features for patients and dermatologists, along with an admin dashboard for managing the platform.
 
-| Category | Technologies |
-|---|---|
-| Frontend | HTML, CSS, JavaScript |
-| Backend | Python, FastAPI |
-| Database | SQLAlchemy |
-| Machine Learning | TensorFlow, MobileNetV2 |
-| Model Approach | Transfer Learning |
+## Features
 
-## 🧠 Machine Learning
+### Patient
+- Patient registration and login.
+- Upload skin images for prediction.
+- View predicted skin-condition results and confidence scores.
+- View previous prediction history.
+- Book dermatologist appointments.
+- Manage appointments.
 
-CuraSkin uses a fine-tuned **MobileNetV2** architecture to classify images across seven selected skin-condition categories.
+### Dermatologist
+- Dermatologist dashboard.
+- Manage appointment requests.
+- View patient appointment details.
+- Manage appointment schedules.
 
-The model was trained using the **SCIN dataset** and integrated into the FastAPI backend for image-based predictions.
+### Admin
+- Admin dashboard.
+- Manage patient accounts.
+- Manage dermatologist accounts.
+- Review dermatologist applications.
+- Create administrator accounts.
 
-The model is experimental, with performance varying across categories. Further evaluation and improvement are ongoing.
+## Supported Skin Conditions
 
-## 📁 Project Structure
+The model is trained to classify images into seven categories:
+
+1. Eczema
+2. Allergic Contact Dermatitis
+3. Insect Bite
+4. Urticaria
+5. Psoriasis
+6. Folliculitis
+7. Tinea
+
+## Application Screenshots
+
+### 1. Login Page
+![Login Page](login%20image.png)
+
+### 2. Patient Dashboard
+![Patient Dashboard](patientdashboard.png)
+
+### 3. Appointment Booking
+![Appointment Booking](bookingappointment.png)
+
+### 4. Dermatologist Dashboard
+![Dermatologist Dashboard](dermatalogistdashboard.png)
+
+### 5. Admin Dashboard
+![Admin Dashboard](admindashboard.png)
+
+## Technologies Used
+
+### Frontend
+- HTML
+- CSS
+- JavaScript
+
+### Backend
+- Python
+- FastAPI
+- SQLAlchemy
+
+### Machine Learning
+- TensorFlow
+- Keras
+- MobileNetV2
+- NumPy
+- Pillow (PIL)
+
+### Database
+- MySQL
+
+## Machine Learning Model
+
+CuraSkin uses a fine-tuned MobileNetV2-based deep learning model for image classification.
+
+- Input image size: 224 × 224 pixels
+- Image format: RGB
+- Number of classes: 7
+- Model format: Keras (`.keras`)
+
+## Project Structure
 
 ```text
 CuraSkin/
+│
 ├── backend/
 │   ├── models/
 │   ├── routes/
-│   ├── schemas/
-│   └── services/
+│   ├── services/
+│   ├── database.py
+│   ├── auth.py
+│   └── main.py
+│
 ├── frontend/
 │   ├── admin/
 │   ├── dermatologist/
 │   ├── patient/
 │   ├── css/
-│   └── js/
+│   ├── js/
+│   └── index.html
+│
 ├── ml/
 │   └── skin_disease_model_finetuned_v1.keras
-├── .gitignore
-└── README.md
+│
+├── uploads/
+├── README.md
+└── requirements.txt
 ```
 
-## 🎯 Project Objective
+## Installation and Setup
 
-To develop an integrated web application combining machine learning, backend API development, database management and role-based user interfaces.
+### 1. Clone the Repository
 
-## ⚠️ Disclaimer
+```bash
+git clone https://github.com/LakshmiLohitha07/CuraSkin.git
+```
 
-CuraSkin is an experimental academic project. Its predictions are not medical diagnoses and should not be used for clinical decision-making. Please consult a qualified dermatologist for medical concerns.
+### 2. Navigate to the Project Directory
 
-## 👩‍💻 Developed By
+```bash
+cd CuraSkin
+```
+
+### 3. Create a Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+### 4. Activate the Virtual Environment
+
+Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+### 5. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 6. Run the Backend
+
+```bash
+uvicorn backend.main:app --reload
+```
+
+The backend API will be available at:
+
+`http://127.0.0.1:8000`
+
+API documentation:
+
+`http://127.0.0.1:8000/docs`
+
+### 7. Run the Frontend
+
+Open the frontend's `index.html` using a local development server, such as the VS Code Live Server extension.
+
+## Disclaimer
+
+CuraSkin is an academic project developed for educational and experimental purposes. Its machine learning predictions are not medical diagnoses and should not be used for clinical decision-making. Always consult a qualified dermatologist for medical advice.
+
+## Author
 
 **Lakshmi Lohitha Boddu**
+
