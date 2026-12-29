@@ -50,13 +50,16 @@ The model is trained to classify images into seven categories:
 ### 2. Patient Dashboard
 ![Patient Dashboard](patientdashboard.png)
 
-### 3. Appointment Booking
+### 3. Prediction
+![Prediction](prediction.png)
+
+### 4. Appointment Booking
 ![Appointment Booking](bookingappointment.png)
 
-### 4. Dermatologist Dashboard
+### 5. Dermatologist Dashboard
 ![Dermatologist Dashboard](dermatalogistdashboard.png)
 
-### 5. Admin Dashboard
+### 6. Admin Dashboard
 ![Admin Dashboard](admindashboard.png)
 
 ## Technologies Used
