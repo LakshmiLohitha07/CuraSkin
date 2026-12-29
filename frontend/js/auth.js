@@ -26,17 +26,17 @@ if(loginForm){
             localStorage.setItem("user",JSON.stringify(data.user));
             const user=data.user;
             if(user.role==="patient"){
-                window.location.href="/frontend/patient/dashboard.html";
+                window.location.href="/patient/dashboard.html";
             }
             else if(user.role==="dermatologist"){
                 if(user.verification_status==="approved"){
-                    window.location.href="/frontend/dermatologist/dashboard.html";
+                    window.location.href="/dermatologist/dashboard.html";
                 }else{
-                    window.location.href="/frontend/dermatologist/application-status.html";
+                    window.location.href="/dermatologist/application-status.html";
                 }
             }
             else if(user.role==="admin"){
-                window.location.href="/frontend/admin/dashboard.html";
+                window.location.href="/admin/dashboard.html";
             }
             else{
                 message.textContent="Invalid user role";
