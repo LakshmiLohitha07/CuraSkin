@@ -160,6 +160,48 @@ body:has(#registerForm) .login-container{
 body:has(#registerForm) .login-section{
     padding-top:35px;
     padding-bottom:35px;
+}#forgot-password-form{
+    width:100%;
+}
+#forgot-password-form .form-group{
+    margin-bottom:20px;
+}
+#forgot-password-form input{
+    width:100%;
+}
+#forgot-password-form button{
+    width:100%;
+    padding:13px;
+    background:#287bb5;
+    color:white;
+    border:none;
+    border-radius:6px;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+#forgot-password-form button:hover{
+    background:#1d6396;
+}
+#forgot-password-form button:disabled{
+    opacity:0.7;
+    cursor:not-allowed;
+}
+#forgot-password-form #message{
+    margin-top:15px;
+    font-size:14px;
+    line-height:1.5;
+}
+#forgot-password-form #message:empty{
+    display:none;
+}
+#forgot-password-form input:focus{
+    outline:none;
+    border-color:#287bb5;
+}
+#forgot-password-form .form-group label{
+    display:block;
+    margin-bottom:8px;
 }
 
 /* Reset Password Page */
