@@ -25,7 +25,9 @@ DB_PASSWORD = os.getenv("DB_PASSWORD")
 DB_HOST = os.getenv("DB_HOST")
 DB_PORT = int(os.getenv("DB_PORT", "4000"))
 DB_NAME = os.getenv("DB_NAME")
-CA_CERT = BASE_DIR / "isrgrootx1.pem"
+CA_CERT = Path("/etc/secrets/isrgrootx1.pem")
+if not CA_CERT.exists():
+    CA_CERT = BASE_DIR / "isrgrootx1.pem"
 DATABASE_URL = URL.create(
     drivername="mysql+pymysql",
     username=DB_USER,
