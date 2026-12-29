@@ -156,23 +156,29 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 6. Run the Backend
+### 6. Run the Backend Locally
 
 ```bash
 uvicorn backend.main:app --reload
 ```
 
-The backend API will be available at:
+The local backend API will be available at:
 
 `http://127.0.0.1:8000`
 
-API documentation:
+Local API documentation:
 
 `http://127.0.0.1:8000/docs`
 
-### 7. Run the Frontend
+### 7. Run the Frontend Locally
 
 Open the frontend's `index.html` using a local development server, such as the VS Code Live Server extension.
+
+### 8. Access the Deployed Application
+
+- **Frontend:** https://curaskin-frontend.onrender.com
+- **Backend API:** https://curaskin.onrender.com
+- **API Documentation:** https://curaskin.onrender.com/docs
 
 ## Disclaimer
 
@@ -181,4 +187,3 @@ CuraSkin is an academic project developed for educational and experimental purpo
 ## Author
 
 **Lakshmi Lohitha Boddu**
-
