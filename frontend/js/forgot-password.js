@@ -1,4 +1,4 @@
-const API_URL="http://127.0.0.1:8000";
+const API_URL="https://curaskin.onrender.com";
 const forgotForm=document.getElementById("forgot-password-form");
 forgotForm.addEventListener("submit",async function(e){
     e.preventDefault();

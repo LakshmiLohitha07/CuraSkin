@@ -1,4 +1,4 @@
-const API_URL="http://127.0.0.1:8000";
+const API_URL="https://curaskin.onrender.com";
 const loginForm=document.getElementById("login-form");
 console.log("Login form found:",loginForm);
 console.log("AUTH JS LOADED");

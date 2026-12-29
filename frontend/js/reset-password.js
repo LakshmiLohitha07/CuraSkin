@@ -1,4 +1,4 @@
-const API_URL="http://127.0.0.1:8000";
+const API_URL="https://curaskin.onrender.com";
 const params=new URLSearchParams(window.location.search);
 const token=params.get("token");
 const form=document.getElementById("reset-form");
