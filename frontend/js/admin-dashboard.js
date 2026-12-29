@@ -160,6 +160,10 @@ function updateDoctor(id,action){
     document.getElementById("doctorConfirmModal").style.display="flex";
 }
 async function confirmDoctorAction(){
+    const button=document.getElementById("confirmDoctorBtn");
+    if(button.disabled) return;
+    button.disabled=true;
+    button.textContent="Processing...";
     const id=selectedDoctorId;
     const action=selectedDoctorAction;
     try{
@@ -178,6 +182,9 @@ async function confirmDoctorAction(){
     }catch(error){
         closeDoctorConfirm();
         alert(error.message);
+    }finally{
+        button.disabled=false;
+        button.textContent="Yes, Continue";
     }
 }
 function closeDoctorConfirm(){
