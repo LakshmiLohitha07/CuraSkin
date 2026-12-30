@@ -17,3 +17,4 @@ class User(Base):
     date_of_birth=Column(Date,nullable=True)
     profile_image=Column(String(255),nullable=True)
     reset_token_id=Column(String(36),nullable=True)
+    google_id=Column(String(255),unique=True,nullable=True)

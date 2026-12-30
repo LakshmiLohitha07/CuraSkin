@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CuraSkin|Login</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
     <div class="login-container">
@@ -45,6 +46,22 @@
              <button type="submit" id="loginBtn">Sign In</button>
                 <p id="message"></p>
             </form>
+            <div class="google-login">
+                    <p>Or continue with</p>
+                    <div id="g_id_onload"
+                        data-client_id="932025527900-50eb1rmk500l95761si3idnbgeplokid.apps.googleusercontent.com"
+                        data-callback="handleGoogleSignIn"
+                        data-auto_prompt="false">
+                    </div>
+                    <div class="g_id_signin"
+                        data-type="standard"
+                        data-size="large"
+                        data-theme="outline"
+                        data-text="signin_with"
+                        data-shape="rectangular"
+                        data-logo_alignment="left">
+                    </div>
+                </div>
             <p class="register-link">Don't have an account?
                 <a href="register.html">Create Account</a>
             </p>

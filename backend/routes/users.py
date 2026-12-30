@@ -4,16 +4,72 @@ from fastapi.responses import FileResponse
 from pathlib import Path
 from uuid import uuid4
 from backend.auth import get_current_user,require_role
-from backend.schemas.user import UserCreate,UserResponse,UserLogin,TokenResponse,UserProfileUpdate
+from backend.schemas.user import UserCreate,UserResponse,UserLogin,TokenResponse,UserProfileUpdate,GoogleLoginRequest
 from backend.models.user import User
 from backend.database import SessionLocal
 from backend.services.auth_service import(create_access_token,create_password_reset_token,verify_password_reset_token)
 from backend.services.email_service import send_password_reset_email
+from google.oauth2 import id_token
+from google.auth.transport import requests
 from pwdlib import PasswordHash
 password_hash=PasswordHash.recommended()
 router=APIRouter()
 PROFILE_IMAGE_DIR=Path(__file__).resolve().parents[2]/"uploads"/"profile_images"
 PROFILE_IMAGE_DIR.mkdir(parents=True,exist_ok=True)
+@router.post("/google-login",response_model=TokenResponse)
+def google_login(data:GoogleLoginRequest):
+    db=SessionLocal()
+    try:
+        client_id=os.getenv("GOOGLE_CLIENT_ID")
+        if not client_id:
+            raise HTTPException(status_code=500,detail="Google Login is not configured.")
+        try:
+            google_user=id_token.verify_oauth2_token(
+                data.credential,
+                requests.Request(),
+                client_id)
+        except Exception:
+            raise HTTPException(status_code=401,detail="Invalid Google credential.")
+        if not google_user.get("email_verified"):
+            raise HTTPException(status_code=401,detail="Google email is not verified.")
+        google_id=google_user.get("sub")
+        email=google_user.get("email","").strip().lower()
+        name=google_user.get("name") or email.split("@")[0]
+        if not google_id or not email:
+            raise HTTPException(status_code=400,detail="Google account information is incomplete.")
+        user=db.query(User).filter(User.google_id==google_id).first()
+        if not user:
+            user=db.query(User).filter(User.email==email).first()
+            if user:
+                if user.google_id and user.google_id!=google_id:
+                    raise HTTPException(status_code=409,detail="This email is linked to another Google account.")
+                user.google_id=google_id
+            else:
+                user=User(
+                    name=name[:30],
+                    email=email,
+                    password=password_hash.hash(str(uuid4())),
+                    google_id=google_id,
+                    role="patient"
+                )
+                db.add(user)
+        try:
+            db.commit()
+            db.refresh(user)
+        except Exception:
+            db.rollback()
+            raise HTTPException(status_code=500,detail="Unable to complete Google Login.")
+        access_token=create_access_token({
+            "user_id":user.id,
+            "role":user.role
+        })
+        return {
+            "access_token":access_token,
+            "token_type":"bearer",
+            "user":user
+        }
+    finally:
+        db.close()
 @router.post("/register",response_model=UserResponse)
 def register(user:UserCreate):
     db=SessionLocal()

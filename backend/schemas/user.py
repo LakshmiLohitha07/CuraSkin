@@ -56,3 +56,5 @@ class UserProfileUpdate(BaseModel):
     email:EmailStr
     phone_number:str|None=None
     date_of_birth:date|None=None
+class GoogleLoginRequest(BaseModel):
+    credential:str 
