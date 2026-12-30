@@ -346,7 +346,24 @@ body:has(#reset-form) .login-form-container{
 .password-wrapper .toggle-password:hover .eye-icon{
     stroke:#2878c8;
 }
-
+.google-login{
+    margin-top:18px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+}
+.google-login p{
+    color:#7b8995;
+    font-size:14px;
+    margin:0;
+}
+.google-login .g_id_signin{
+    margin-top:2px;
+}
+.google-login iframe{
+    max-width:100%;
+}
 /* Responsive */
 @media(max-width:768px){
     .login-container{

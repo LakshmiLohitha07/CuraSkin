@@ -1,7 +1,41 @@
 const API_URL="https://curaskin.onrender.com";
 const loginForm=document.getElementById("login-form");
 console.log("Login form found:",loginForm);
-console.log("AUTH JS LOADED");
+function redirectUser(user){
+    if(user.role==="patient"){
+        window.location.href="/patient/dashboard.html";}
+    else if(user.role==="dermatologist"){
+        if(user.verification_status==="approved"){
+            window.location.href="/dermatologist/dashboard.html";
+        }else{
+            window.location.href="/dermatologist/application-status.html";
+        }}
+    else if(user.role==="admin"){
+        window.location.href="/admin/dashboard.html";
+    }
+}
+async function handleGoogleSignIn(response){
+    const message=document.getElementById("message");
+    message.textContent="Signing in with Google...";
+    message.style.color="#2585c5";
+    try{
+        const result=await fetch(`${API_URL}/users/google-login`,{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({credential:response.credential})
+        });
+        const data=await result.json();
+        if(!result.ok){
+            throw new Error(data.detail||"Google Login failed.");
+        }
+        localStorage.setItem("access_token",data.access_token);
+        localStorage.setItem("user",JSON.stringify(data.user));
+        redirectUser(data.user);
+    }catch(error){
+        message.textContent=error.message;
+        message.style.color="red";
+    }
+}
 if(loginForm){
     loginForm.addEventListener("submit",async function(e){
         e.preventDefault();
@@ -24,23 +58,7 @@ if(loginForm){
             }
             localStorage.setItem("access_token",data.access_token);
             localStorage.setItem("user",JSON.stringify(data.user));
-            const user=data.user;
-            if(user.role==="patient"){
-                window.location.href="/patient/dashboard.html";
-            }
-            else if(user.role==="dermatologist"){
-                if(user.verification_status==="approved"){
-                    window.location.href="/dermatologist/dashboard.html";
-                }else{
-                    window.location.href="/dermatologist/application-status.html";
-                }
-            }
-            else if(user.role==="admin"){
-                window.location.href="/admin/dashboard.html";
-            }
-            else{
-                message.textContent="Invalid user role";
-            }
+            redirectUser(data.user);
         }catch(error){
             message.textContent=error.message;
             message.style.color="red";
