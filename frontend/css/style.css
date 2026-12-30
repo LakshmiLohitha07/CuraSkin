@@ -347,18 +347,34 @@ body:has(#reset-form) .login-form-container{
     stroke:#2878c8;
 }
 .google-login{
-    margin-top:18px;
+    margin-top:20px;
     display:flex;
     flex-direction:column;
     align-items:center;
+    gap:14px;
+    width:100%;
+}
+.google-divider{
+    display:flex;
+    align-items:center;
+    width:100%;
     gap:12px;
 }
-.google-login p{
+.google-divider span{
+    flex:1;
+    height:1px;
+    background:#dce5ed;
+}
+.google-divider p{
     color:#7b8995;
-    font-size:14px;
+    font-size:13px;
     margin:0;
+    white-space:nowrap;
 }
 .google-login .g_id_signin{
+    display:flex;
+    justify-content:center;
+    width:100%;
     margin-top:2px;
 }
 .google-login iframe{
