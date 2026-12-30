@@ -14,6 +14,7 @@ class UserResponse(BaseModel):
     phone_number:str|None=None
     date_of_birth:date|None=None
     profile_image:str|None=None
+    is_2fa_enabled: bool = False
     class Config:
         from_attributes=True
 class UserLogin(BaseModel):
@@ -58,3 +59,10 @@ class UserProfileUpdate(BaseModel):
     date_of_birth:date|None=None
 class GoogleLoginRequest(BaseModel):
     credential:str 
+class OTPVerify(BaseModel):
+    otp:str
+class TwoFactorLogin(BaseModel):
+    token:str
+    otp:str
+class TwoFactorDisable(BaseModel):
+    otp: str

@@ -46,13 +46,33 @@
              <button type="submit" id="loginBtn">Sign In</button>
                 <p id="message"></p>
             </form>
+            <div id="otp-login-form" style="display:none;">
+            <h2>Two-Factor Authentication</h2>
+                <p class="subtitle">Open Google Authenticator and enter your six-digit code.</p>
+                <form id="otp-verification-form">
+                    <div class="form-group">
+                        <label for="login-otp">Authenticator Code</label>
+                        <input
+                            type="text"
+                            id="login-otp"
+                            placeholder="Enter 6-digit code"
+                            maxlength="6"
+                            inputmode="numeric"
+                            pattern="[0-9]{6}"
+                            autocomplete="one-time-code"
+                            required
+                        >
+                    </div>
+                    <button type="submit" id="verifyOtpBtn">Verify Code</button>
+                </form>
+                <p id="otp-message"></p>
+            </div>
              <div class="google-login">
                 <div class="google-divider">
                     <span></span>
                     <p>Or continue with</p>
                     <span></span>
                 </div>
-
                 <div id="g_id_onload"
                     data-client_id="932025527900-50eb1rmk500l95761si3idnbgeplokid.apps.googleusercontent.com"
                     data-callback="handleGoogleSignIn"

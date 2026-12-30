@@ -14,6 +14,13 @@ function redirectUser(user){
         window.location.href="/admin/dashboard.html";
     }
 }
+function showOTPLogin(token){
+    sessionStorage.setItem("two_factor_token",token);
+    document.getElementById("login-form").style.display="none";
+    document.querySelector(".google-login").style.display="none";
+    document.querySelector(".register-link").style.display="none";
+    document.getElementById("otp-login-form").style.display="block";
+}
 async function handleGoogleSignIn(response){
     const message=document.getElementById("message");
     message.textContent="Signing in with Google...";
@@ -27,6 +34,10 @@ async function handleGoogleSignIn(response){
         const data=await result.json();
         if(!result.ok){
             throw new Error(data.detail||"Google Login failed.");
+        }
+        if(data.requires_2fa){
+            showOTPLogin(data.two_factor_token);
+            return;
         }
         localStorage.setItem("access_token",data.access_token);
         localStorage.setItem("user",JSON.stringify(data.user));
@@ -56,6 +67,10 @@ if(loginForm){
             if(!response.ok){
                 throw new Error(data.detail||"Login failed");
             }
+            if(data.requires_2fa){
+                showOTPLogin(data.two_factor_token);
+                return;
+            }
             localStorage.setItem("access_token",data.access_token);
             localStorage.setItem("user",JSON.stringify(data.user));
             redirectUser(data.user);
@@ -65,6 +80,43 @@ if(loginForm){
         }finally{
             loginBtn.disabled=false;
             loginBtn.textContent="Sign In";
+        }
+    });
+}
+const otpLoginForm=document.getElementById("otp-verification-form");
+if(otpLoginForm){
+    otpLoginForm.addEventListener("submit",async function(e){
+        e.preventDefault();
+        const otp=document.getElementById("login-otp").value.trim();
+        const message=document.getElementById("otp-message");
+        const token=sessionStorage.getItem("two_factor_token");
+        const button=document.getElementById("verifyOtpBtn");
+        message.textContent="";
+        button.disabled=true;
+        button.textContent="Verifying...";
+        try{
+            if(!token){
+                throw new Error("Login session expired. Please sign in again.");
+            }
+            const response=await fetch(`${API_URL}/users/2fa/verify-login`,{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({token,otp})
+            });
+            const data=await response.json();
+            if(!response.ok){
+                throw new Error(data.detail||"OTP verification failed.");
+            }
+            sessionStorage.removeItem("two_factor_token");
+            localStorage.setItem("access_token",data.access_token);
+            localStorage.setItem("user",JSON.stringify(data.user));
+            redirectUser(data.user);
+        }catch(error){
+            message.textContent=error.message;
+            message.style.color="red";
+        }finally{
+            button.disabled=false;
+            button.textContent="Verify Code";
         }
     });
 }

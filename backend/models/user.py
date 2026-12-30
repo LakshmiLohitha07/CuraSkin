@@ -18,3 +18,6 @@ class User(Base):
     profile_image=Column(String(255),nullable=True)
     reset_token_id=Column(String(36),nullable=True)
     google_id=Column(String(255),unique=True,nullable=True)
+    totp_secret=Column(String(255),nullable=True)
+    totp_pending_secret=Column(String(255),nullable=True)
+    is_2fa_enabled=Column(Boolean,default=False,nullable=False)

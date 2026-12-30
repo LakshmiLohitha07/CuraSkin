@@ -16,6 +16,12 @@ def get_current_user(
             algorithms=[ALGORITHM])
         user_id=payload.get("user_id")
         role=payload.get("role")
+        purpose=payload.get("purpose")
+        if purpose!="access":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid authentication credentials"
+            ) 
         if user_id is None or role is None:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
