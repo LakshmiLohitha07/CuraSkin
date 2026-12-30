@@ -391,6 +391,93 @@ body{
 #admins .section-heading p{
     color:white;
 }
+/* Two-Factor Authentication */
+.security-section{
+    margin-top:35px;
+    padding-top:25px;
+    border-top:1px solid #e3edf5;
+}
+.security-section > h2{
+    color:#183b56;
+    font-size:21px;
+    margin-bottom:10px;
+}
+.security-section > p{
+    color:#7b8995;
+    font-size:14px;
+    margin-bottom:20px;
+}
+.security-card{
+    background:#f8fbfe;
+    border:1px solid #e3edf5;
+    border-radius:10px;
+    padding:22px;
+}
+.security-card h3{
+    color:#183b56;
+    font-size:17px;
+    margin-bottom:12px;
+}
+#twoFactorStatus{
+    color:#2585c5;
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:15px;
+}
+.security-card button{
+    margin-top:12px;
+}
+#twoFactorSetup,
+#disable2FASection{
+    margin-top:22px;
+    padding:20px;
+    background:white;
+    border:1px solid #e3edf5;
+    border-radius:9px;
+}
+#twoFactorSetup p{
+    color:#61788a;
+    font-size:14px;
+    margin-bottom:15px;
+}
+#twoFactorQR{
+    display:block;
+    width:200px;
+    height:200px;
+    object-fit:contain;
+    margin:15px auto 20px;
+    padding:8px;
+    border:1px solid #e3edf5;
+    border-radius:8px;
+    background:white;
+}
+.security-card label{
+    display:block;
+    margin:15px 0 8px;
+    color:#34495e;
+    font-size:14px;
+    font-weight:600;
+}
+.security-card input{
+    width:100%;
+    max-width:300px;
+    padding:12px;
+    border:1px solid #d5e2ed;
+    border-radius:8px;
+    background:white;
+    font-size:15px;
+    letter-spacing:2px;
+}
+.security-card input:focus{
+    outline:none;
+    border-color:#2585c5;
+    box-shadow:0 0 0 3px rgba(37,133,197,0.1);
+}
+#twoFactorMessage{
+    margin-top:15px;
+    font-size:13px;
+    line-height:1.5;
+}
 @media(max-width:900px){
     .stats-container{
         grid-template-columns:1fr;

@@ -326,7 +326,40 @@ async function loadProfile(){
                 <label>Account Role</label>
                 <input type="text" value="${accountRole}" disabled>
                 <button type="button" onclick="updateProfile()">Save Changes</button>
+                <div class="security-section">
+                <h2>Security Settings</h2>
+                <p>Protect your account with two-factor authentication.</p>
+                <div class="security-card">
+                    <h3>Google Authenticator</h3>
+                    <p id="twoFactorStatus">
+                        ${profile.is_2fa_enabled?"2FA Enabled":"2FA Not Enabled"}
+                    </p>
+                    <button type="button" id="enable2FABtn"
+                        onclick="setup2FA()"
+                        style="display:${profile.is_2fa_enabled?"none":"inline-block"}">
+                        Enable 2FA
+                    </button>
+                    <button type="button" id="disable2FABtn"
+                        onclick="disable2FA()"
+                        style="display:${profile.is_2fa_enabled?"inline-block":"none"}">
+                        Disable 2FA
+                    </button>
+                    <div id="twoFactorSetup" style="display:none;">
+                        <p>Scan this QR code using Google Authenticator.</p>
+                        <img id="twoFactorQR" src="" alt="2FA QR Code">
+                        <label>Enter Authenticator Code</label>
+                        <input type="text" id="setupOTP" maxlength="6" inputmode="numeric">
+                        <button type="button" onclick="enable2FA()">Verify & Enable</button>
+                    </div>
+                    <div id="disable2FASection" style="display:none;">
+                        <label>Enter Authenticator Code</label>
+                        <input type="text" id="disableOTP" maxlength="6" inputmode="numeric">
+                        <button type="button" onclick="confirmDisable2FA()">Confirm Disable</button>
+                    </div>
+                    <p id="twoFactorMessage"></p>
+                </div>
             </div>
+             </div>
         `;
         loadProfilePhoto();
         document.getElementById("profilePhotoInput").addEventListener("change",uploadProfilePhoto);
@@ -349,6 +382,58 @@ async function loadProfilePhoto(){
         }
     }catch(error){
         console.log("Profile photo not available.");
+    }
+}
+async function setup2FA(){
+    const message=document.getElementById("twoFactorMessage");
+    try{
+        const data=await apiRequest("/users/2fa/setup",{
+            method:"POST"
+        });
+        document.getElementById("twoFactorQR").src=data.qr_code;
+        document.getElementById("twoFactorSetup").style.display="block";
+        document.getElementById("enable2FABtn").style.display="none";
+        message.textContent=data.message;
+        message.style.color="#2585c5";
+    }catch(error){
+        message.textContent=error.message;
+        message.style.color="red";
+    }
+}
+async function enable2FA(){
+    const otp=document.getElementById("setupOTP").value.trim();
+    const message=document.getElementById("twoFactorMessage");
+    try{
+        const data=await apiRequest("/users/2fa/enable",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({otp})
+        });
+        showProfileSuccess("2FA Enabled!",data.message);
+        loadProfile();
+    }catch(error){
+        message.textContent=error.message;
+        message.style.color="red";
+    }
+}
+function disable2FA(){
+    document.getElementById("disable2FASection").style.display="block";
+    document.getElementById("disable2FABtn").style.display="none";
+}
+async function confirmDisable2FA(){
+    const otp=document.getElementById("disableOTP").value.trim();
+    const message=document.getElementById("twoFactorMessage");
+    try{
+        const data=await apiRequest("/users/2fa/disable",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({otp})
+        });
+        showProfileSuccess("2FA Disabled!",data.message);
+        loadProfile();
+    }catch(error){
+        message.textContent=error.message;
+        message.style.color="red";
     }
 }
 async function uploadProfilePhoto(event){
